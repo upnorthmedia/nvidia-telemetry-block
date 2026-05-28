@@ -1,0 +1,34 @@
+domain,tier,category,breaks,notes
+telemetry.nvidia.com,safe,telemetry,no,Primary NVIDIA telemetry collection endpoint
+telemetry.gfe.nvidia.com,safe,telemetry,no,GeForce Experience telemetry
+telemetry-dce.gfe.nvidia.com,safe,telemetry,no,GFE telemetry (data collection edge)
+telemetry-dc1.gfe.nvidia.com,safe,telemetry,no,GFE telemetry datacenter 1
+events.gfe.nvidia.com,safe,telemetry,no,GFE event / usage reporting
+events-dc1.gfe.nvidia.com,safe,telemetry,no,GFE event reporting datacenter 1
+services.gfe.nvidia.com,safe,telemetry,no,GFE services / telemetry backend
+gfe.nvidia.com,safe,telemetry,no,GFE backend (usage + telemetry)
+gfe.geforce.com,safe,telemetry,no,GFE backend alias
+gfwsl.geforce.com,safe,telemetry,no,GFE web service layer
+ls.dtrace.nvidia.com,safe,telemetry,no,Diagnostic trace / logging service
+nvidia.tt.omtrdc.net,safe,analytics,no,Adobe Analytics (Omniture) data collection
+nvidia.telemetry.internet.microsoft.com,safe,analytics,no,NVIDIA telemetry routed via Microsoft endpoint
+api.commune.ly,safe,analytics,no,Third-party analytics observed from NVIDIA app
+hqemgate07.nvidia.com,safe,telemetry,no,NVIDIA enterprise telemetry/mail gateway
+hqemgate08.nvidia.com,safe,telemetry,no,NVIDIA enterprise telemetry/mail gateway
+hqemgate09.nvidia.com,safe,telemetry,no,NVIDIA enterprise telemetry/mail gateway
+hqemgate10.nvidia.com,safe,telemetry,no,NVIDIA enterprise telemetry/mail gateway
+accounts.nvgs.nvidia.com,aggressive,login,yes,Account service - blocking prevents sign-in
+login.nvgs.nvidia.com,aggressive,login,yes,Login service - blocking prevents sign-in
+accounts.nvgs.nvidia.cn,aggressive,login,yes,Account service (China) - blocking prevents sign-in
+login.nvgs.nvidia.cn,aggressive,login,yes,Login service (China) - blocking prevents sign-in
+activation.gfe.nvidia.com,aggressive,activation,yes,GFE activation - may break first-run / sign-in
+activation-dc1.gfe.nvidia.com,aggressive,activation,yes,GFE activation datacenter 1
+ota.nvidia.com,aggressive,update,yes,Over-the-air updates - breaks auto driver/app updates
+ota-downloads.nvidia.com,aggressive,update,yes,OTA download host - breaks auto updates
+img.nvidiagrid.net,aggressive,assets,yes,Game art / thumbnail CDN - breaks images
+images.nvidiagrid.net,aggressive,assets,yes,Game art / thumbnail CDN - breaks images
+assets.nvidiagrid.net,aggressive,assets,yes,App asset CDN - breaks UI images
+images.nvidia.com,aggressive,assets,yes,NVIDIA image CDN - breaks images
+rds-assets.nvidia.com,aggressive,assets,yes,App UI asset CDN - breaks images
+nvidiahk.nvidia.com,aggressive,assets,yes,Regional NVIDIA host
+nvidia.com.edgesuite.net,optional,cdn,yes,Akamai SHARED CDN - blocking can break unrelated sites; excluded from generated lists by design

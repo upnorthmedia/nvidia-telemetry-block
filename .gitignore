@@ -1,0 +1,10 @@
+# Local hosts backups accidentally copied into the repo
+hosts.bak.*
+
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/

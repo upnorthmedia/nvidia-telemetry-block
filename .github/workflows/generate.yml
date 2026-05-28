@@ -1,0 +1,21 @@
+name: verify-artifacts
+
+# Ensures block/ and docs/domains.md are always in sync with data/domains.csv.
+
+on:
+  push:
+    paths:
+      - 'data/domains.csv'
+      - 'tools/Generate-Artifacts.ps1'
+      - 'block/**'
+      - 'docs/domains.md'
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify artifacts match data/domains.csv
+        shell: pwsh
+        run: ./tools/Generate-Artifacts.ps1 -Check

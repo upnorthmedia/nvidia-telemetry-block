@@ -1,0 +1,47 @@
+# nvidia-telemetry-block - hosts file (AGGRESSIVE tier)
+# Blocks telemetry/analytics PLUS login, activation, OTA updates and asset CDNs.
+# WARNING: this WILL break NVIDIA App sign-in, auto-updates, and some images.
+# GENERATED FROM data/domains.csv - do not edit by hand.
+#
+# How to use (manual): copy the lines between the markers into
+#   C:\Windows\System32\drivers\etc\hosts   (Windows, edit as Administrator)
+#   /etc/hosts                              (Linux / macOS, edit with sudo)
+# then flush DNS:  Windows: ipconfig /flushdns
+#
+# Note: nvidia.com.edgesuite.net (shared Akamai CDN) is intentionally NOT
+# included - blocking it can break unrelated websites. See data/domains.csv.
+#
+# >>> nvidia-telemetry-block (tier=aggressive) >>>
+0.0.0.0 telemetry.nvidia.com                          # telemetry - Primary NVIDIA telemetry collection endpoint
+0.0.0.0 telemetry.gfe.nvidia.com                      # telemetry - GeForce Experience telemetry
+0.0.0.0 telemetry-dce.gfe.nvidia.com                  # telemetry - GFE telemetry (data collection edge)
+0.0.0.0 telemetry-dc1.gfe.nvidia.com                  # telemetry - GFE telemetry datacenter 1
+0.0.0.0 events.gfe.nvidia.com                         # telemetry - GFE event / usage reporting
+0.0.0.0 events-dc1.gfe.nvidia.com                     # telemetry - GFE event reporting datacenter 1
+0.0.0.0 services.gfe.nvidia.com                       # telemetry - GFE services / telemetry backend
+0.0.0.0 gfe.nvidia.com                                # telemetry - GFE backend (usage + telemetry)
+0.0.0.0 gfe.geforce.com                               # telemetry - GFE backend alias
+0.0.0.0 gfwsl.geforce.com                             # telemetry - GFE web service layer
+0.0.0.0 ls.dtrace.nvidia.com                          # telemetry - Diagnostic trace / logging service
+0.0.0.0 nvidia.tt.omtrdc.net                          # analytics - Adobe Analytics (Omniture) data collection
+0.0.0.0 nvidia.telemetry.internet.microsoft.com       # analytics - NVIDIA telemetry routed via Microsoft endpoint
+0.0.0.0 api.commune.ly                                # analytics - Third-party analytics observed from NVIDIA app
+0.0.0.0 hqemgate07.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate08.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate09.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate10.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 accounts.nvgs.nvidia.com                      # login - Account service - blocking prevents sign-in
+0.0.0.0 login.nvgs.nvidia.com                         # login - Login service - blocking prevents sign-in
+0.0.0.0 accounts.nvgs.nvidia.cn                       # login - Account service (China) - blocking prevents sign-in
+0.0.0.0 login.nvgs.nvidia.cn                          # login - Login service (China) - blocking prevents sign-in
+0.0.0.0 activation.gfe.nvidia.com                     # activation - GFE activation - may break first-run / sign-in
+0.0.0.0 activation-dc1.gfe.nvidia.com                 # activation - GFE activation datacenter 1
+0.0.0.0 ota.nvidia.com                                # update - Over-the-air updates - breaks auto driver/app updates
+0.0.0.0 ota-downloads.nvidia.com                      # update - OTA download host - breaks auto updates
+0.0.0.0 img.nvidiagrid.net                            # assets - Game art / thumbnail CDN - breaks images
+0.0.0.0 images.nvidiagrid.net                         # assets - Game art / thumbnail CDN - breaks images
+0.0.0.0 assets.nvidiagrid.net                         # assets - App asset CDN - breaks UI images
+0.0.0.0 images.nvidia.com                             # assets - NVIDIA image CDN - breaks images
+0.0.0.0 rds-assets.nvidia.com                         # assets - App UI asset CDN - breaks images
+0.0.0.0 nvidiahk.nvidia.com                           # assets - Regional NVIDIA host
+# <<< nvidia-telemetry-block <<<

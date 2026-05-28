@@ -1,0 +1,29 @@
+# nvidia-telemetry-block - hosts file (SAFE tier)
+# Blocks NVIDIA telemetry/analytics only. The NVIDIA App keeps working.
+# GENERATED FROM data/domains.csv - do not edit by hand.
+#
+# How to use (manual): copy the lines between the markers into
+#   C:\Windows\System32\drivers\etc\hosts   (Windows, edit as Administrator)
+#   /etc/hosts                              (Linux / macOS, edit with sudo)
+# then flush DNS:  Windows: ipconfig /flushdns
+#
+# >>> nvidia-telemetry-block (tier=safe) >>>
+0.0.0.0 telemetry.nvidia.com                          # telemetry - Primary NVIDIA telemetry collection endpoint
+0.0.0.0 telemetry.gfe.nvidia.com                      # telemetry - GeForce Experience telemetry
+0.0.0.0 telemetry-dce.gfe.nvidia.com                  # telemetry - GFE telemetry (data collection edge)
+0.0.0.0 telemetry-dc1.gfe.nvidia.com                  # telemetry - GFE telemetry datacenter 1
+0.0.0.0 events.gfe.nvidia.com                         # telemetry - GFE event / usage reporting
+0.0.0.0 events-dc1.gfe.nvidia.com                     # telemetry - GFE event reporting datacenter 1
+0.0.0.0 services.gfe.nvidia.com                       # telemetry - GFE services / telemetry backend
+0.0.0.0 gfe.nvidia.com                                # telemetry - GFE backend (usage + telemetry)
+0.0.0.0 gfe.geforce.com                               # telemetry - GFE backend alias
+0.0.0.0 gfwsl.geforce.com                             # telemetry - GFE web service layer
+0.0.0.0 ls.dtrace.nvidia.com                          # telemetry - Diagnostic trace / logging service
+0.0.0.0 nvidia.tt.omtrdc.net                          # analytics - Adobe Analytics (Omniture) data collection
+0.0.0.0 nvidia.telemetry.internet.microsoft.com       # analytics - NVIDIA telemetry routed via Microsoft endpoint
+0.0.0.0 api.commune.ly                                # analytics - Third-party analytics observed from NVIDIA app
+0.0.0.0 hqemgate07.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate08.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate09.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+0.0.0.0 hqemgate10.nvidia.com                         # telemetry - NVIDIA enterprise telemetry/mail gateway
+# <<< nvidia-telemetry-block <<<
