@@ -1,6 +1,12 @@
 # Local hosts backups accidentally copied into the repo
 hosts.bak.*
 
+# Capture artifacts (may contain system/personal data - never commit)
+tools/capture-output/*
+!tools/capture-output/.gitkeep
+*.pml
+nv-domains-*.txt
+
 # OS / editor cruft
 Thumbs.db
 desktop.ini
