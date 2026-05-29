@@ -42,21 +42,33 @@ source of truth) and is rendered for humans in [`docs/domains.md`](docs/domains.
 ## How it blocks (three layers)
 
 A `hosts` file alone is **not enough** — apps can bypass it with DNS-over-HTTPS or
-hard-coded IPs, and driver updates can reset it. So this tool layers three defenses:
+hard-coded IPs, and driver updates can reset it. **This isn't hypothetical: a live
+capture on a real NVIDIA App install (see [`docs/findings.md`](docs/findings.md))
+showed `NVIDIA App.exe` connecting straight to NVIDIA-owned IPs (`72.25.64.x`) with
+no matching DNS lookup — i.e. over DoH, invisible to the hosts file.** So this tool
+layers defenses:
 
 1. **Hosts file** — sinkholes telemetry domains to `0.0.0.0`. Simple and effective
-   for the common case.
-2. **Windows Firewall** — outbound *block-by-executable* rules on NVIDIA telemetry
-   processes. This catches traffic that ignores DNS (DoH / hard-coded IPs).
-   - Safe tier: blocks `NvTelemetryContainer.exe` if present.
-   - Aggressive tier: also blocks `nvcontainer.exe` and `NVDisplay.Container.exe`
-     (these host the telemetry plugin on the modern NVIDIA App, but also carry
-     legitimate functions — hence aggressive-only).
+   for the common case (plain DNS).
+2. **Windows Firewall** — outbound block rules that catch what DNS blocking misses:
+   - *Block-by-executable* on NVIDIA telemetry processes. Safe tier blocks
+     `NvTelemetryContainer.exe` if present; aggressive tier also blocks
+     `nvcontainer.exe` and `NVDisplay.Container.exe` (they host the telemetry plugin
+     on the modern App but carry legit functions too — hence aggressive-only).
+   - *Block-by-IP-range* (`-BlockNvidiaIpRange`) on NVIDIA's own block
+     `72.25.64.0/18`. **This is what defeats DoH** — it blocks the connection by
+     destination address regardless of how it was resolved. Opt-in, because the
+     range may also serve login/downloads.
 3. **Disable-at-source** — disables NVIDIA-owned telemetry **scheduled tasks** (and,
    in aggressive mode, the auto-update task) so the telemetry isn't even generated.
    It **never touches Windows' own tasks**.
 
-You can choose which layers to apply via the `-Methods` parameter (see below).
+You can choose which layers to apply via the `-Methods` parameter (see below). For
+the strongest privacy:
+
+```powershell
+.\Block-NvidiaTelemetry.ps1 -Tier aggressive -BlockNvidiaIpRange
+```
 
 ---
 

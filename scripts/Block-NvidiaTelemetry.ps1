@@ -36,6 +36,12 @@
     Also apply the Image-File-Execution-Options "debugger -> taskkill" trick to
     NvTelemetryContainer.exe (survives some driver updates). Off by default.
 
+.PARAMETER BlockNvidiaIpRange
+    Also add an outbound firewall rule blocking NVIDIA's own IP range (72.25.64.0/18).
+    The NVIDIA App resolves telemetry over DNS-over-HTTPS, which bypasses the hosts
+    file - blocking by IP defeats that. Broad: the /20 may also serve login/downloads,
+    so this is opt-in. Removed by -Unblock like every other rule.
+
 .PARAMETER DryRun
     Show what would change without changing anything.
 
@@ -59,6 +65,7 @@ param(
     [switch]$Unblock,
     [switch]$Status,
     [switch]$EnableIFEO,
+    [switch]$BlockNvidiaIpRange,
     [switch]$DryRun,
     [switch]$NoPrompt
 )
@@ -83,6 +90,13 @@ $Script:NvSearchRoots      = @(
     "${env:ProgramFiles(x86)}\NVIDIA Corporation",
     "$env:ProgramData\NVIDIA Corporation"
 ) | Where-Object { $_ -and (Test-Path $_) }
+
+# NVIDIA-owned IP range (ARIN NET-72-25-64-0-1 "NVIDIA-2", 72.25.64.0/18 =
+# 72.25.64.0 - 72.25.127.255). The NVIDIA App resolves telemetry hosts
+# (e.g. events.gfe.nvidia.com -> 72.25.64.32) over DNS-over-HTTPS, which bypasses
+# the hosts file. Blocking this range by IP defeats DoH. OPT-IN only
+# (-BlockNvidiaIpRange) because the /18 may also serve login/downloads.
+$Script:NvidiaIpRanges = @('72.25.64.0/18')
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -188,6 +202,7 @@ function Apply-Firewall {
     Write-Head 'Firewall rules'
     Remove-Firewall -Quiet   # idempotent
 
+    # --- block by executable ---
     $targets = @()
     $targets += Find-NvExes -Names $Script:TelemetryExeNames
     if ($ForTier -eq 'aggressive') { $targets += Find-NvExes -Names $Script:ContainerExeNames }
@@ -200,9 +215,7 @@ function Apply-Firewall {
             Write-Warn2 'Safe tier deliberately does NOT firewall nvcontainer.exe (it carries'
             Write-Warn2 'legitimate functions). Use the aggressive tier to block it.'
         }
-        return
     }
-
     foreach ($exe in $targets) {
         $name = "$($Script:FwPrefix)$(Split-Path $exe -Leaf)"
         if ($DryRun) { Write-Step "[dry-run] would block outbound: $exe"; continue }
@@ -210,6 +223,25 @@ function Apply-Firewall {
             -Program $exe -Profile Any -Enabled True `
             -Description 'nvidia-telemetry-block: outbound block on NVIDIA telemetry executable' | Out-Null
         Write-Ok "Blocked outbound: $exe"
+    }
+
+    # --- block by IP range (defeats DNS-over-HTTPS) ---
+    # The NVIDIA App resolves telemetry over DoH, so the hosts file never sees it.
+    # Blocking NVIDIA's own IP range by address stops that traffic regardless of DNS.
+    # Opt-in only: the /20 may also serve login/downloads, so we don't apply it by default.
+    if ($BlockNvidiaIpRange) {
+        $name = "$($Script:FwPrefix)IpRange"
+        if ($DryRun) {
+            Write-Step "[dry-run] would block outbound to NVIDIA IP range(s): $($Script:NvidiaIpRanges -join ', ')"
+        } else {
+            New-NetFirewallRule -DisplayName $name -Direction Outbound -Action Block `
+                -RemoteAddress $Script:NvidiaIpRanges -Profile Any -Enabled True `
+                -Description 'nvidia-telemetry-block: outbound block on NVIDIA-owned IP range (defeats DoH)' | Out-Null
+            Write-Ok "Blocked outbound to NVIDIA IP range(s): $($Script:NvidiaIpRanges -join ', ')"
+            Write-Warn2 'IP-range block is broad - if NVIDIA App sign-in or downloads break, re-run with -Unblock.'
+        }
+    } elseif ($ForTier -eq 'aggressive') {
+        Write-Step "Tip: add -BlockNvidiaIpRange to also block NVIDIA's IP range $($Script:NvidiaIpRanges -join ', ') (defeats DoH)."
     }
 }
 
