@@ -1,8 +1,6 @@
 # nvidia-telemetry-block - Pi-hole / AdGuard exact-domain list (SAFE tier)
 # GENERATED FROM data/domains.csv - do not edit by hand.
 telemetry.nvidia.com
-prod.otel.kaizen.nvidia.com
-prod.analytics.nvidia.com
 telemetry.gfe.nvidia.com
 telemetry-dce.gfe.nvidia.com
 telemetry-dc1.gfe.nvidia.com
