@@ -9,6 +9,8 @@
 #
 # >>> nvidia-telemetry-block (tier=safe) >>>
 0.0.0.0 telemetry.nvidia.com                          # telemetry - Primary NVIDIA telemetry collection endpoint
+0.0.0.0 prod.otel.kaizen.nvidia.com                   # telemetry - OpenTelemetry collector (NVIDIA App) - confirmed via live capture
+0.0.0.0 prod.analytics.nvidia.com                     # analytics - NVIDIA App analytics backend - confirmed via live capture
 0.0.0.0 telemetry.gfe.nvidia.com                      # telemetry - GeForce Experience telemetry
 0.0.0.0 telemetry-dce.gfe.nvidia.com                  # telemetry - GFE telemetry (data collection edge)
 0.0.0.0 telemetry-dc1.gfe.nvidia.com                  # telemetry - GFE telemetry datacenter 1

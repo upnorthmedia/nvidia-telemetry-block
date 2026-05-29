@@ -1,8 +1,27 @@
 # Capture methodology — verify NVIDIA telemetry yourself
 
 NVIDIA changes endpoints over time, so the blocklist should be **verified against
-live traffic**, not just copied. Here are three ways to do that, from easiest to
+live traffic**, not just copied. Here are several ways to do that, from easiest to
 most thorough. All are read-only observation — they don't change anything.
+
+## Quick path: the included scripts
+
+This repo ships two turnkey capturers in [`../tools`](../tools):
+
+| Script | Admin? | Install? | What it does |
+|---|---|---|---|
+| `Watch-NvidiaDns.ps1` | No | No | Polls the DNS cache + live NVIDIA TCP connections, accumulates every NVIDIA hostname/endpoint, flags any not in `data/domains.csv`. |
+| `Capture-NvidiaTraffic.ps1` (via `Run-Capture.bat`) | Yes | Process Monitor | Headless Procmon capture → CSV → unique hostnames contacted by NVIDIA processes, with `[NEW]` flags. |
+
+```powershell
+# no admin, no install
+pwsh tools/Watch-NvidiaDns.ps1 -Seconds 240
+
+# thorough (elevated): double-click tools/Run-Capture.bat, or:
+.\tools\Capture-NvidiaTraffic.ps1 -Seconds 180
+```
+
+The sections below explain the underlying techniques (and full-payload tools).
 
 The relevant NVIDIA processes to watch (paths on a typical modern NVIDIA App install):
 

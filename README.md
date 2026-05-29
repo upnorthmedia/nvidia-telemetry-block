@@ -108,9 +108,24 @@ Don't want the scripts? The ready-made artifacts in [`block/`](block/) work anyw
 
 ## Verifying / extending the list
 
-Endpoints change. [`docs/capture-methodology.md`](docs/capture-methodology.md) shows
-how to capture NVIDIA's live traffic yourself (Process Monitor, Wireshark, Fiddler)
-and confirm or extend the list. New domains go into `data/domains.csv`; then run
+Endpoints change. Two ready-to-run capture tools confirm what your machine actually
+contacts and flag any hostname not already in the list:
+
+- **No admin, no install** — `tools/Watch-NvidiaDns.ps1` polls the Windows DNS cache
+  and live NVIDIA connections for a few minutes:
+  ```powershell
+  pwsh tools/Watch-NvidiaDns.ps1 -Seconds 240
+  ```
+- **Thorough (Process Monitor)** — `tools/Capture-NvidiaTraffic.ps1` runs a headless
+  Procmon capture and extracts the domains. Double-click `tools/Run-Capture.bat`
+  (self-elevates) or:
+  ```powershell
+  .\tools\Capture-NvidiaTraffic.ps1 -Seconds 180   # from an elevated shell
+  ```
+
+While either runs, open and click around the NVIDIA App to provoke telemetry.
+[`docs/capture-methodology.md`](docs/capture-methodology.md) explains the manual
+Wireshark/Fiddler approaches too. New domains go into `data/domains.csv`; then run
 `tools/Generate-Artifacts.ps1` to regenerate everything. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

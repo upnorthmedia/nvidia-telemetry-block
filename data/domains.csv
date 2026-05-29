@@ -1,5 +1,7 @@
 domain,tier,category,breaks,notes
 telemetry.nvidia.com,safe,telemetry,no,Primary NVIDIA telemetry collection endpoint
+prod.otel.kaizen.nvidia.com,safe,telemetry,no,OpenTelemetry collector (NVIDIA App) - confirmed via live capture
+prod.analytics.nvidia.com,safe,analytics,no,NVIDIA App analytics backend - confirmed via live capture
 telemetry.gfe.nvidia.com,safe,telemetry,no,GeForce Experience telemetry
 telemetry-dce.gfe.nvidia.com,safe,telemetry,no,GFE telemetry (data collection edge)
 telemetry-dc1.gfe.nvidia.com,safe,telemetry,no,GFE telemetry datacenter 1
