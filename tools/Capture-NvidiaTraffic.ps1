@@ -136,10 +136,26 @@ if (-not $exportOk) {
     exit 1
 }
 
-Write-Host "Parsing network events..." -ForegroundColor Cyan
+Write-Host "Parsing network events (this can take a while for large captures)..." -ForegroundColor Cyan
+# Procmon writes its CSV as UTF-16. Import-Csv auto-detects the BOM, but we read
+# line counts defensively below in case the export format changes.
 $rows = Import-Csv $csv
-$net = $rows | Where-Object {
-    ($_.Operation -like 'TCP*' -or $_.Operation -like 'UDP*') -and $_.'Process Name' -match $nvRegex
+$netAll = $rows | Where-Object { $_.Operation -like 'TCP*' -or $_.Operation -like 'UDP*' }
+$net    = $netAll | Where-Object { $_.'Process Name' -match $nvRegex }
+
+# Guard: if Procmon captured no network events at all, the Network event class was
+# not enabled for this run. There is no CLI flag for it - it must be toggled in the
+# Procmon UI. Tell the user clearly instead of silently reporting "no domains".
+if (-not $netAll) {
+    Write-Warning "This capture contains NO network events ($($rows.Count) total events captured)."
+    Write-Warning "Procmon's Network event class was not enabled for this run, and it cannot be"
+    Write-Warning "enabled from the command line. Either:"
+    Write-Warning "  1) RECOMMENDED - use the no-admin watcher, which captures network directly:"
+    Write-Warning "        pwsh tools/Watch-NvidiaDns.ps1 -Seconds 240"
+    Write-Warning "  2) Or in Procmon: click the toolbar globe icon ('Show Network Activity') so it"
+    Write-Warning "     stays enabled, then re-run this script."
+    if (-not $KeepPml -and (Test-Path $pml)) { Remove-Item $pml -Force -ErrorAction SilentlyContinue }
+    exit 1
 }
 
 # Procmon Path looks like:  SRC:port -> dest.host.name:port   (or ...:https)

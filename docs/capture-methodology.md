@@ -10,8 +10,20 @@ This repo ships two turnkey capturers in [`../tools`](../tools):
 
 | Script | Admin? | Install? | What it does |
 |---|---|---|---|
-| `Watch-NvidiaDns.ps1` | No | No | Polls the DNS cache + live NVIDIA TCP connections, accumulates every NVIDIA hostname/endpoint, flags any not in `data/domains.csv`. |
-| `Capture-NvidiaTraffic.ps1` (via `Run-Capture.bat`) | Yes | Process Monitor | Headless Procmon capture → CSV → unique hostnames contacted by NVIDIA processes, with `[NEW]` flags. |
+| `Watch-NvidiaDns.ps1` **(recommended)** | No | No | Polls the DNS cache + live NVIDIA TCP connections, accumulates every NVIDIA hostname/endpoint, flags any not in `data/domains.csv`. Reliable and fast. |
+| `Capture-NvidiaTraffic.ps1` (via `Run-Capture.bat`) | Yes | Process Monitor | Headless Procmon capture → CSV → unique hostnames contacted by NVIDIA processes, with `[NEW]` flags. See the Procmon gotchas below. |
+
+> **Start with `Watch-NvidiaDns.ps1`.** It needs no admin and no install, and it
+> captures the network picture directly — including connections the App makes over
+> DNS-over-HTTPS straight to NVIDIA IPs (which a hosts file can't block). The Procmon
+> path is heavier and has two gotchas:
+>
+> - **Network events must be enabled in Procmon.** There is no command-line flag for
+>   it; if the Network class is off, the capture contains file/registry activity but
+>   **no connections** (the script now detects this and tells you). Enable it via the
+>   globe icon on the Procmon toolbar ("Show Network Activity") so it persists.
+> - **Procmon's CSV export is UTF-16 and can be hundreds of MB.** Keep captures short
+>   (`-Seconds 60`) so the export stays fast.
 
 ```powershell
 # no admin, no install
