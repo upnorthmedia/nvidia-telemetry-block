@@ -72,7 +72,18 @@ function Build-DomainsDoc {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('| Domain | Tier | Category | Breaks function? | Notes |')
     [void]$sb.AppendLine('|---|---|---|---|---|')
-    foreach ($r in ($rows | Sort-Object tier, category, domain)) {
+    # Sort a copy: block lists keep CSV order. Ordinal comparison gives '-' and
+    # '.' the same ordering on Windows and on the Linux CI runner.
+    $orderedRows = @($rows)
+    [Array]::Sort($orderedRows, [Comparison[object]]{
+        param($a, $b)
+        foreach ($key in 'tier', 'category', 'domain') {
+            $order = [string]::CompareOrdinal($a.$key, $b.$key)
+            if ($order -ne 0) { return $order }
+        }
+        return 0
+    })
+    foreach ($r in $orderedRows) {
         [void]$sb.AppendLine("| ``$($r.domain)`` | $($r.tier) | $($r.category) | $($r.breaks) | $($r.notes) |")
     }
     $sb.ToString()

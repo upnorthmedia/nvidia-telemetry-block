@@ -112,6 +112,31 @@ function Test-Admin {
         [Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+# The hosts file is occasionally held open by another process (Defender real-time
+# scan, the DNS Client service, an open editor), causing an intermittent
+# "being used by another process" IOException. Retry a few times with a short
+# backoff instead of failing the whole revert/apply on a transient lock.
+function Invoke-WithRetry {
+    param(
+        [Parameter(Mandatory)] [scriptblock]$Action,
+        [string]$What   = 'file operation',
+        [int]$Retries   = 6,
+        [int]$DelayMs   = 400
+    )
+    for ($attempt = 1; ; $attempt++) {
+        try { & $Action; return }
+        catch [System.IO.IOException] {
+            if ($attempt -ge $Retries) {
+                throw "Gave up on $What after $Retries attempts - the hosts file is locked by " +
+                      "another process. Close any editor with hosts open, pause antivirus, and retry. " +
+                      "($($_.Exception.Message))"
+            }
+            Write-Warn2 "$What locked (attempt $attempt/$Retries) - retrying in $($DelayMs)ms..."
+            Start-Sleep -Milliseconds $DelayMs
+        }
+    }
+}
+
 function Get-Domains {
     param([ValidateSet('safe','aggressive')] [string]$ForTier)
     if (-not (Test-Path $Script:CsvPath)) { throw "Cannot find domain list: $Script:CsvPath" }
@@ -151,7 +176,11 @@ function Remove-HostsBlock {
     }
     # trim a trailing blank line we may have introduced
     while ($out.Count -gt 0 -and $out[$out.Count-1].Trim() -eq '') { $out.RemoveAt($out.Count-1) }
-    if (-not $DryRun) { Set-Content -Path $Script:HostsPath -Value $out -Encoding ASCII }
+    if (-not $DryRun) {
+        Invoke-WithRetry -What 'writing hosts file' -Action {
+            Set-Content -Path $Script:HostsPath -Value $out -Encoding ASCII
+        }
+    }
 }
 
 function Apply-Hosts {
@@ -161,7 +190,9 @@ function Apply-Hosts {
     if (-not $DryRun) {
         $stamp  = (Get-Date).ToString('yyyyMMdd-HHmmss')
         $backup = "$($Script:HostsPath).bak.$stamp"
-        Copy-Item $Script:HostsPath $backup -Force
+        Invoke-WithRetry -What 'backing up hosts file' -Action {
+            Copy-Item $Script:HostsPath $backup -Force
+        }
         Write-Step "Backed up hosts -> $backup"
     }
     Remove-HostsBlock   # idempotent: clear any previous block first
@@ -178,7 +209,9 @@ function Apply-Hosts {
         Write-Step "[dry-run] would add $($domains.Count) entries:"
         $domains | ForEach-Object { Write-Step "  0.0.0.0 $($_.domain)" }
     } else {
-        Add-Content -Path $Script:HostsPath -Value $block -Encoding ASCII
+        Invoke-WithRetry -What 'writing hosts file' -Action {
+            Add-Content -Path $Script:HostsPath -Value $block -Encoding ASCII
+        }
         ipconfig /flushdns | Out-Null
         Write-Ok "Sinkholed $($domains.Count) domains (tier=$ForTier) and flushed DNS."
     }
