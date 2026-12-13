@@ -4,6 +4,8 @@ name: verify-artifacts
 
 on:
   push:
+    # Pull requests already verify changes on topic branches.
+    branches: [main]
     paths:
       - 'data/domains.csv'
       - 'tools/Generate-Artifacts.ps1'
